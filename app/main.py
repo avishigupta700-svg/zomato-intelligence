@@ -58,7 +58,19 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Zomato Order Intelligence", lifespan=lifespan)
+
+from pathlib import Path
+from fastapi.responses import FileResponse
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    return FileResponse(
+        Path(__file__).resolve().parent / "dashboard.html",
+        media_type="text/html"
+    )
+
 ROUTES = {"/predict/eta": "eta", "/predict/cancel-risk": "cancel"}
+
 
 
 @app.middleware("http")
@@ -136,3 +148,4 @@ def risk(order: Order, request: Request):
 @app.post("/support/ask")
 def support(body: Question):
     return answer(body.question)
+
