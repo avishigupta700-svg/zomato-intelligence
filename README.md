@@ -1,134 +1,269 @@
 # Zomato Order Intelligence
 
-A reproducible, CPU-based capstone on fictional food-delivery data. At checkout the API estimates delivery time and flags orders for proactive confirmation. The support endpoint retrieves fictional policies, cites its source and applies input, similarity and output checks. All model training and evaluation use the included generator supplied by the course.
+**An end-to-end AI/ML capstone for intelligent food delivery operations**
 
-## Results from the assessment data
+Developed by **CA Avishi Gupta** | AI & Machine Learning Capstone
 
-| Task | Held-out result |
+> Independent educational project inspired by food-delivery workflows. It is not affiliated with Zomato and uses synthetic data rather than proprietary customer records.
+
+## Live application
+
+- [Backend API](https://zomato-intelligence.onrender.com)
+- [Interactive dashboard](https://zomato-intelligence.onrender.com/dashboard)
+- [Swagger API documentation](https://zomato-intelligence.onrender.com/docs)
+- [GitHub repository](https://github.com/avishigupta700-svg/zomato-intelligence)
+
+Deployment links are based on the previously reported deployment; availability and dashboard integration have not been independently rechecked for this README. A free-tier deployment may take time to respond after inactivity.
+
+## 1. Project overview
+
+Food delivery platforms must estimate delivery times, anticipate cancellations, personalize recommendations and respond consistently to customer queries. This project combines these capabilities into a unified order intelligence system, exposing model predictions and customer support functionality through a FastAPI backend and a web dashboard.
+
+### Objectives
+
+- Predict estimated delivery time (ETA).
+- Identify orders at risk of cancellation.
+- Generate personalized recommendations.
+- Answer customer support questions using a supplied help-center knowledge base.
+- Provide a usable interface and reproducible evaluation workflow.
+
+## 2. Features
+
+| Component | Function | Task type |
+|---|---|---|
+| ETA prediction | Estimate delivery duration | Regression |
+| Cancellation risk | Estimate the likelihood of cancellation | Classification |
+| Recommendations | Support personalized food-delivery choices | Recommender system |
+| Customer support | Respond to questions using help-center content | Knowledge-grounded question answering |
+| Dashboard | Present order intelligence capabilities through a web interface | Frontend |
+| REST API | Serve predictions and support responses | Backend |
+
+## 3. System architecture
+
+```mermaid
+flowchart TD
+    A[Synthetic data generator] --> B[Raw datasets]
+    B --> C[Data cleaning and preprocessing]
+    C --> D[ETA regression]
+    C --> E[Cancellation classification]
+    C --> F[Recommendation engine]
+    D --> G[Model artifacts]
+    E --> G
+    F --> H[Recommendation results]
+    I[Help-center knowledge base] --> J[Support QA]
+    G --> K[FastAPI backend]
+    J --> K
+    L[Web dashboard] <--> K
+    K --> M[Swagger API documentation]
+    H --> N[Evaluation reports]
+    G --> N
+    J --> N
+```
+
+This diagram describes the logical architecture, not a verified file-by-file implementation map. The recommendation engine is shown separately because a deployed recommendation endpoint has not been confirmed.
+
+## 4. Technology stack
+
+| Layer | Technology |
 |---|---|
-| ETA regression | Lasso RMSE 5.576 minutes versus 14.750 for the training-mean baseline. Mean absolute error is 4.15 minutes. |
-| Cancellation risk | XGBoost average precision 0.3440. The training cost sweep selects 0.56. Modelled intervention cost is INR 5,023 per 1,000 test orders. |
-| Neural challenger | PyTorch MLP average precision 0.2871. The saved model reproduces the best validation logits. |
-| Item-based recommendation | Held-out rating RMSE 1.0055 versus 1.1751 for the global mean. |
-| Support retrieval | Cross-encoder reranking achieves hit rate at three of 0.875 and MRR of 0.862 on 16 supplied questions. This small set is used for retriever selection. |
-| Serving | Five complete test orders match offline predictions. Malformed orders return 422. A refused injection and a service health probe are recorded in docs/verification_log.md. |
+| Programming | Python |
+| Data generation and processing | NumPy, pandas |
+| Machine learning | Python-based regression, classification and recommendation models |
+| API framework | FastAPI |
+| Application server | Uvicorn |
+| Frontend | Web dashboard |
+| Packaging | Docker, Python dependencies |
+| Version control | Git and GitHub |
+| Hosting | Render |
 
-## Setup
+See `requirements.txt` for the exact dependency versions and the source files for model algorithms and frontend implementation details.
 
-The reference implementation uses Linux, Python 3.12, CPU PyTorch and the exact library versions in requirements.txt. Run every command from the repository root. Linux users can install the CPU wheel first and then resolve the remaining packages from their usual package index.
+## 5. Dataset and reproducibility
+
+The supplied synthetic data generator uses a fixed NumPy random seed of **2026**. The simulated dataset represents food-delivery operations across Bengaluru, Mumbai, Delhi, Hyderabad and Pune.
+
+| Dataset characteristic | Value |
+|---|---:|
+| Raw order rows | 12,400 |
+| Unique orders | 12,000 |
+| Duplicate rows | 400 |
+| Random seed | 2026 |
+
+The generator writes CSV datasets, `help_center.json` and `golden_set.json` into the `data/` directory. The golden set provides reference questions for evaluating the support module.
+
+From the repository root, regenerate the data using:
 
 ```bash
-python3.12 -m venv .venv
+python data/generate_data.py
+```
+
+This command can overwrite existing generated data. Preserve modified datasets before rerunning it. Synthetic data enables controlled experimentation but does not establish real-world predictive performance.
+
+## 6. Model evaluation
+
+The following results were reported for the original capstone build. They have not been independently rerun for this README.
+
+| Module | Metric | Reported result |
+|---|---|---:|
+| ETA prediction | Mean absolute error (MAE) | 4.15 |
+| ETA prediction | Root mean squared error (RMSE) | 5.58 |
+| Cancellation risk | Reported cancellation evaluation count | 103 / 157 (65.6%) |
+| Recommendation engine | RMSE | 1.006 |
+| Support QA | Golden-set questions passed | 14 / 16 (87.5%) |
+
+For ETA, errors should be interpreted in the units used by the target variable (typically minutes). The cancellation count is deliberately not labelled accuracy, precision or recall because the exact denominator definition has not been verified here. Consult the evaluation reports for split methodology, metric definitions and detailed results. The support golden set is small and should not be treated as evidence of broad production reliability.
+
+The original build also reported passing API and release checks. Docker execution was not verified in that evaluation.
+
+## 7. Repository structure
+
+Indicative layout based on the original project package; actual filenames and nesting should be checked against the current repository.
+
+```text
+zomato-intelligence/
+├── data/
+│   ├── generate_data.py
+│   ├── *.csv
+│   ├── help_center.json
+│   └── golden_set.json
+├── src/                 # Application and model source
+├── tests/               # Automated checks
+├── requirements.txt    # Python dependencies
+├── Dockerfile          # Container configuration
+└── README.md            # Project documentation
+```
+
+The original project package additionally included trained model artifacts, seven reports and verification logs. The frontend was also delivered separately; its final directory location depends on how it was integrated into the repository.
+
+## 8. Getting started locally
+
+### Prerequisites
+
+Install Git and a compatible Python 3 version (use the version specified by the project or Dockerfile). Docker is optional.
+
+### Step 1: Clone the repository
+
+```bash
+git clone https://github.com/avishigupta700-svg/zomato-intelligence.git
+cd zomato-intelligence
+```
+
+If the repository is private, authenticate with a GitHub account that has access.
+
+### Step 2: Create a virtual environment
+
+```bash
+python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install 'torch==2.9.1+cpu' --index-url https://download.pytorch.org/whl/cpu
+```
+
+For Windows PowerShell:
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\Activate.ps1
+```
+
+### Step 3: Install dependencies
+
+```bash
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-export PYTHONPATH=.
-export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 ```
 
-On Apple Silicon use Python 3.12 and omit the Linux-specific PyTorch installation command. The platform-specific lines in requirements.txt select native PyTorch and XGBoost on macOS. Native XGBoost may require the Homebrew libomp runtime. Linux is the tested environment. On Intel Macs use a compatible Linux x86-64 environment for the pinned stack.
+### Step 4: Prepare the application
 
-## Run the service with the supplied fitted models
+Use the included datasets and trained artifacts, if available. To reproduce the data, run `python data/generate_data.py`. Consult the source and evaluation reports for the exact training commands before rebuilding model artifacts; regeneration alone does not retrain models.
+
+### Step 5: Start the backend
+
+For a root-level `main.py` exporting the FastAPI object `app`:
 
 ```bash
-python scripts/partD_build_index.py
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn main:app --host 0.0.0.0 --port 8000
 ```
 
-Open the interactive API documentation at the local server's `/docs` path. Try `GET /health`, then submit the following JSON to `POST /predict/eta` or `POST /predict/cancel-risk`.
+If the actual entry point is nested, replace `main:app` with its Python module path, as specified by the Dockerfile or deployment configuration.
 
-```json
-{"restaurant_id":12,"order_ts":"2026-04-08T20:30:00","city":"Delhi","items":3,"order_value_inr":710,"distance_km":4.8,"rider_load":2,"weather":"rain","payment_mode":"upi","promo_used":0}
-```
+Open:
 
-For `POST /support/ask`, use `{"question":"What does ZPOL-GC-04 say?"}`. The policy response includes source IDs and guard decisions. `GET /info` shows the model names, feature names and versions. Keep the checked-in restaurant lookup alongside the joblib files. Only load models from a trusted source.
+- API: http://localhost:8000/
+- Swagger: http://localhost:8000/docs
+- Dashboard: http://localhost:8000/dashboard (when the frontend is integrated)
 
-## Reproduce all five parts
+## 9. API reference
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/` | Application entry point |
+| GET | `/health` | Service health check |
+| GET | `/info` | Application information |
+| POST | `/predict/eta` | Delivery time prediction |
+| POST | `/predict/cancel-risk` | Cancellation risk prediction |
+| POST | `/support/ask` | Customer support question answering |
+
+### Example requests
 
 ```bash
-PYTHONPATH=. python scripts/reproduce.py
+curl https://zomato-intelligence.onrender.com/health
+curl https://zomato-intelligence.onrender.com/info
 ```
 
-The runner invokes the stages below in order, stops at the first failure and records their observed outputs in docs/reproduction.md. It rebuilds generated data, reports and artefacts. For individual stages, prefix the path with `PYTHONPATH=. python`.
+For prediction or support requests, open [Swagger UI](https://zomato-intelligence.onrender.com/docs), expand the relevant POST endpoint, select **Try it out**, fill in the documented request schema and click **Execute**. This avoids guessing required input fields. Exact JSON schemas and response types are defined by the application OpenAPI specification at `/openapi.json`.
 
-| Stage command path | Reference output or check |
-|---|---|
-| data/generate_data.py | 12,400 orders, 400 duplicates, clean cancellation rate 0.0653, 19,694 ratings |
-| scripts/check_raw_data.py | Generator structure matches all checks |
-| scripts/partA_clean_and_audit.py | 11,960 cleaned orders, 9,568 train and 2,392 test |
-| scripts/partB_eta.py | 62 configurations, selected Lasso |
-| scripts/partB_cancel.py | Selected XGBoost and threshold 0.56 |
-| scripts/partB_neural.py | 4,545 parameters and reloaded-weight check |
-| scripts/partC_customer_intelligence.py | Three segments and held-out rating RMSE 1.0055 |
-| scripts/partD_build_index.py | 18 policies indexed, refund-only query demonstrated |
-| scripts/partD_evaluate.py | Four retrievers, 100 triage tickets, eight out-of-scope questions, guard and judge evaluations |
-| scripts/partE_responsible_ai.py | Five-city fairness audit, two drift scenarios and model cards |
-| scripts/partE_verify.py | API parity, passing gates, intentionally failing gates, 200 requests and live Uvicorn health check |
+## 10. Deployment on Render
 
-Check only the API with `PYTHONPATH=. python tests/api_checks.py`. Run the release gates with `PYTHONPATH=. python mlops/pipeline_gates.py`. Add `--simulate-failure` for a controlled nonzero exit. Make this check part of release review.
+1. Push the complete repository, including required runtime model artifacts and the integrated frontend, to GitHub.
+2. Create a Render Web Service and connect the repository's `main` branch.
+3. Use the Docker runtime if deploying with the included Dockerfile. Alternatively, configure a compatible Python runtime.
+4. For Python runtime, use `pip install -r requirements.txt` as the build command and `uvicorn main:app --host 0.0.0.0 --port $PORT` as the start command, adjusting the module path if necessary.
+5. Configure `/health` as the health check path, if supported by the deployment settings.
+6. Add any required environment variables through the hosting dashboard; never commit secrets to GitHub.
+7. Deploy and validate the health endpoint, API documentation, prediction requests and dashboard.
 
-## Support backends and review
-
-Sentence embeddings use all-MiniLM-L6-v2. The reranker uses ms-marco-MiniLM-L-6-v2. The first retrieval run needs the model weights; subsequent runs can use the local cache. The reference run used local model directories. To reuse an offline copy, set ZOMATO_MODEL_DIR to the parent of directories named all-MiniLM-L6-v2 and ms-marco-MiniLM-L-6-v2. Rebuild the 384-dimensional cosine Chroma collection with the index script after a fresh clone. The index directory is excluded from Git.
-
-The reference run used the brief's permitted deterministic fallback for language generation after the instruction-model weight download timed out. Ticket triage uses keyword rules, grounded answers copy the top policy, the second input check uses a heuristic, and the judge scores overlap. These constraints matter: near-perfect triage on templated tickets does not establish performance on new customer complaints. A quoted policy can still be the wrong answer. The report records these failures.
-
-For the student evaluation, inspect the eight responses in experiments/answers_for_review.csv. Enter an independent integer accuracy score (1–5) per ID into experiments/human_accuracy.csv with columns id,accuracy. Re-run scripts/partD_evaluate.py to produce the judge-agreement comparison. Review analytical interpretations in your own words before submitting.
-
-## Containers
+### Optional Docker workflow
 
 ```bash
 docker build -t zomato-intelligence .
-docker run --rm -p 8000:8000 zomato-intelligence
+docker run --rm -p 8000:8000 -e PORT=8000 zomato-intelligence
 ```
 
-The image serves the checked-in predictive models. Build the index inside the container or provide the persisted index and matching local model cache to enable policy retrieval. Without an index, support returns the documented refusal. The reference verification log records the local Uvicorn alternative because Docker was unavailable.
+This example assumes the container listens on port 8000. Confirm the Dockerfile configuration before running it. Docker runtime validation remains outstanding.
 
-## Project map
+## 11. Testing and verification
 
-| Path | Contents |
-|---|---|
-| data/ | Original generator, its eight outputs, four Part A splits and the out-of-scope questions |
-| src/ | Cleaning, feature engineering, neural network, recommender, metrics and report formatting |
-| scripts/ | Reproduction entry point and runnable Parts A–E |
-| reports/ | Seven reports, including one per predictive modelling stage |
-| experiments/ | ETA experiment log, full cancellation cost sweep and answer-review material |
-| models/ | Saved ETA and cancellation pipelines, neural weights, thresholds and metadata |
-| app/, guardrails/, prompts/ | API, retrieval, ticket classification, answer generation and guard logic |
-| mlops/, tests/ | Drift measures, monitoring, release gates and service contract checks |
-| docs/ | Reproduction and verification logs, model cards, decision records and risk register |
-| logs/, chroma_store/ | Local runtime outputs excluded from Git |
+If the bundled tests use pytest, execute them from the repository root:
 
-## Raw data dictionary
+```bash
+python -m pytest -q
+```
 
-| orders.csv field | Meaning |
-|---|---|
-| order_id | Synthetic order key |
-| customer_id | Foreign key into customers.csv |
-| restaurant_id | Foreign key into restaurants.csv |
-| order_ts | Timestamp, initially year-first or day-first |
-| city | Delivery city with spelling, case and spacing variants |
-| items | Number of basket items |
-| order_value_inr | Basket value in INR, sometimes formatted with currency prefix and commas |
-| distance_km | Restaurant-to-customer distance in kilometres |
-| prep_time_min | Realised kitchen preparation time, excluded at checkout |
-| rider_load | Orders already assigned to the rider, assumed observable at checkout |
-| weather | Clear, rain or heavy rain; the literal NA represents missing weather |
-| payment_mode | UPI, card, cash on delivery or wallet |
-| promo_used | Promotion applied, 0 or 1 |
-| delivery_time_min | Realised delivery duration in minutes; regression target |
-| cancelled | Cancellation indicator; classification target |
-| refund_issued | Post-outcome refund indicator used only in the leakage demonstration |
+Validate the following before submission:
 
-| Other generator output | Columns or keys and meaning |
-|---|---|
-| restaurants.csv | restaurant_id identifies the restaurant, cuisine is its food category, rating is its score, avg_prep_min is historical preparation duration, price_tier is 1–3 |
-| customers.csv | customer_id and city identify the synthetic customer record and city; monthly_orders, avg_order_value_inr, promo_share and late_night_share describe order behaviour |
-| interactions.csv | user_id identifies a member of a separate ratings panel, restaurant_id identifies an item, rating is 1–5. Panel user IDs and customer IDs are separate namespaces |
-| anomaly_truth.csv | order_id identifies an injected extreme basket. Only Part C scoring reads these labels to evaluate detectors |
-| tickets.csv | ticket_id identifies a ticket, text is its complaint and category its labelled route |
-| help_center.json | doc_id is a fictional policy reference and text its full content |
-| golden_set.json | question is a benchmark request and expected_doc_id its correct policy |
+- Data generation produces the expected order counts and reproducible outputs.
+- Preprocessing handles duplicate records consistently.
+- Model artifacts load and prediction endpoints accept valid requests.
+- Invalid input produces appropriate validation errors.
+- The support module is evaluated against the golden set.
+- Dashboard controls communicate with the backend rather than displaying only static data.
+- Evaluation reports agree with the submitted code and artifacts.
+- The GitHub repository and deployed URLs are accessible to evaluators.
 
-All scripts use seed 42 for stochastic analysis. The course generator retains seed 2026 and its prescribed internal seeds. Reported costs, fairness comparisons and policy text describe this fictional dataset.
+## 12. Limitations and future scope
 
+- Synthetic datasets cannot fully represent real customer behavior or operational variability.
+- Offline evaluation does not demonstrate production performance or live business impact.
+- Additional support questions, edge cases and unseen data are required for robust evaluation.
+- Production deployment would require monitoring, authentication, rate limiting, privacy safeguards and model drift checks.
+- Future enhancements could include real-time order tracking, explainable predictions, recommendation API integration (if not already present), automated model retraining and expanded support coverage.
+
+## 13. Author and acknowledgements
+
+**CA Avishi Gupta**  
+Chartered Accountant | AI & Machine Learning
+
+GitHub: [avishigupta700-svg](https://github.com/avishigupta700-svg)
+
+Created as an academic capstone to demonstrate applied data science, machine learning, API development and deployment. Thanks to the capstone assessment team for the problem statement and synthetic data specification.
+
+No open-source license is asserted by this README; refer to any license included in the repository.
